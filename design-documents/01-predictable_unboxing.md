@@ -19,7 +19,7 @@ There are a few modalities associated with types:
   reference. Cannot be aliased. It is indeterminate-boxed, so
   functions using it cannot rely on any properties with respect to its
   memory modality.
-- `ref mut? T`: Any value that is passable as a stack/heap
+- `ref T`: Any value that is passable as a stack/heap
   reference. Cannot be aliased. It is indeterminate-boxed, so
   functions using it cannot rely on any properties with respect to its
   memory modality. Acts as a supertype of all other modalities ("top"
@@ -66,11 +66,11 @@ unique <: ref imm
   reference, and escape analysis will prevent mutation
   within the duration of this subsumption.
 
-ref imm <: ref mut?
+ref imm <: ref
   Immutable, indeterminate-boxed values can be used
   where optionally-mutable values are expected.
 
-ref mut <: ref mut?
+ref mut <: ref
   Mutable, indeterminate-boxed values can be used
   where optionally-mutable values are expected.
 ```
