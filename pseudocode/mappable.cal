@@ -1,0 +1,28 @@
+type Option t =
+  | Some t
+  | None
+with
+  implicit module Mappable : super.Mappable with
+    type Self t = Option t
+
+    let map self f =
+      match x with
+      | Some x -> Some (f x)
+      | None   -> None
+  end
+  import Mappable.{map}
+end
+
+// This is a functor, categorically speaking, but it's much easier to call it a
+// different name in my opinion.
+interface Mappable with
+  type Self t
+
+  // When referred to abstractly (through the `interface` and not its respective
+  // `module`), an implicit parameter is added by the compiler.
+  // For example:
+  //
+  // Mappable.map : fn [M : Mappable] (M.Self a) (fn A -> B) -> M.Self b
+  // Option.map   : fn (Option a) (fn A -> B) -> Option b
+  let map (self : Self a) (f : fn A -> B) : Self b
+end

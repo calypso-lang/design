@@ -1,0 +1,20 @@
+interface Emit a with
+  let yield: resume fn t -> Unit
+end
+
+let collect (f : fn (Emit a) -> Unit) : Vec a = do
+  let mut l = []
+  let h = (module : Emit a with
+    let yield x = do l.push x; resume () end
+  end) in f h
+end
+
+let yielding {Emit Int} = do
+  yield 1
+  yield 2
+  yield 3
+  ()
+end
+
+let main {IO} () =
+  assert_eq (collect yielding) [1, 2, 3]

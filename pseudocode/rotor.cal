@@ -1,0 +1,55 @@
+// this was just a good example I had of a transparent type with non-trivial
+// functions
+type Rotor = {
+  pub scalar: Float64,
+  pub xy: Float64,
+  pub yz: Float64,
+  pub zx: Float64,
+} with
+  let identity = Rotor { scalar: 1.0, xy: 0.0, yz: 0.0, zx: 0.0 }
+
+  let axis_angle (axis : Vec3) (angle : Float64) : Rotor =
+    let axis = axis.normalize in
+    let (sin, cos) = (angle * 0.5f).sin_cos in
+    { scalar: cos, xy: -(axis.z * sin), -(axis.x * sin), -(axis.y * sin) }
+
+  implicit module Mul : calypso.ops.Mul Rotor Rotor with
+    type Out = Rotor
+
+    // don't @ me if this is wrong, it's so easy to typo
+    let mul (lhs : Rotor) (rhs : Rotor) : Rotor = {
+      scalar: lhs.scalar * rhs.scalar -
+              lhs.xy * rhs.xy -
+              lhs.yz * rhs.yz -
+              lhs.zx * rhs.zx,
+      xy: lhs.scalar * rhs.xy +
+          lhs.xy * rhs.scalar -
+          lhs.yz * rhs.zx +
+          lhs.zx * rhs.yz,
+      yz: lhs.scalar * rhs.yz +
+          lhs.xy * rhs.zx +
+          lhs.yz * rhs.scalar -
+          lhs.zx * rhs.xy,
+      zx: lhs.scalar * rhs.zx -
+          lhs.xy * rhs.yz +
+          lhs.yz * rhs.xy +
+          lhs.zx * rhs.scalar,
+    }
+  end
+  import Mul.{mul}
+end
+
+// in application code
+// ===================
+
+// uses Rotor.Mul for the appropriate (auto-specialized) version of
+// calypso.ops.Mul in modular implicits
+// (`*` "just" takes a (generic) modular implicit of type Mul!)
+import implicit Rotor.Mul
+
+let r =
+  Rotor.axis_angle Vec3.unit_x 30.0_f64.to_radians *
+  Rotor.axis_angle Vec3.unit_y 15.0_f64.to_radians *
+  Rotor.axis_angle Vec3.unit_z 45.0_f64.to_radians
+
+do_something_with r
