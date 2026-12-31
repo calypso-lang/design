@@ -1,0 +1,52 @@
+type Vector3 = {
+  pub x: Float64,
+  pub y: Float64,
+  pub z: Float64,
+} with
+  let zero = { x: 0.0, y: 0.0, z: 0.0 }
+
+  let unit_x = { x: 1.0, y: 0.0, z: 0.0 }
+  let unit_y = { x: 0.0, y: 1.0, z: 0.0 }
+  let unit_z = { x: 0.0, y: 0.0, z: 1.0 }
+
+  implicit module Add : calypso.ops.Add(Vector3, Vector3) with
+    type Out = Vector3
+
+    let add(lhs: Vector3, rhs: Vector3): Vector3 = {
+      x: lhs.x + rhs.x,
+      y: lhs.y + rhs.y,
+      z: lhs.z + rhs.z,
+    }
+  end
+  import Add.*
+
+  implicit module ScalarMul : calypso.ops.Mul(Float64, Vector3) with
+    type Out = Vector3
+
+    let mul(lhs: Float64, rhs: Vector3): Vector3 = {
+      x: lhs * rhs.x,
+      y: lhs * rhs.y,
+      z: lhs * rhs.z,
+    }
+  end
+  import ScalarMul.*
+
+  let dot(lhs: Vector3, rhs: Vector3): Float64 =
+    lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z
+end
+
+// in application code
+// ===================
+
+// Tell the compiler that we want to use Vector3's defined operations
+// for * and +
+import implicit Vector3.{Add, ScalarMul}
+
+// Overcomplicated way to write [2.5, 3.0, 1.0]
+let v =
+  2.5 * Vector3.unit_x +
+  3.0 * Vector3.unit_y +
+  1.0 * Vector3.unit_z
+
+// other code may do something with this, it's just a Vector3!
+do_something_with v
